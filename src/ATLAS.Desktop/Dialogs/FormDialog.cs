@@ -42,7 +42,7 @@ public abstract class FormDialog : XtraForm
         _table.Controls.Add(new LabelControl { Text = label, Anchor = AnchorStyles.Left | AnchorStyles.Top, Margin = new Padding(0, 6, 0, 0) }, 0, row);
         editor.Dock = DockStyle.Fill; editor.Margin = new Padding(0, 0, 0, 8);
         _table.Controls.Add(editor, 1, row);
-        ClientSize = new Size(Width, 20 + _table.RowStyles.Sum(r => (int)r.Height) + 56 + 12);
+        ClientSize = new Size(Width, 20 + _table.RowStyles.Cast<RowStyle>().Sum(r => (int)r.Height) + 56 + 12);
         return editor;
     }
 
