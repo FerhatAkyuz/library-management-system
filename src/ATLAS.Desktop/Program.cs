@@ -43,19 +43,7 @@ internal static class Program
 
         var services = new ServiceCollection();
         services.AddInfrastructure(connection);
-        services.AddSingleton<SessionContext>();
-        services.AddSingleton<ICurrentUser>(sp => sp.GetRequiredService<SessionContext>());
-        services.AddScoped<AuditWriter>();
-        services.AddScoped<SettingsService>();
-        services.AddScoped<AuthService>();
-        services.AddScoped<CatalogService>();
-        services.AddScoped<MemberService>();
-        services.AddScoped<LoanService>();
-        services.AddScoped<ReservationService>();
-        services.AddScoped<FineService>();
-        services.AddScoped<DashboardService>();
-        services.AddScoped<ATLAS.Application.Notifications.NotificationService>();
-        services.AddScoped<ATLAS.Application.Audit.AuditQueryService>();
+        services.AddAtlasServices();
         AppHost.Services = services.BuildServiceProvider();
 
         try

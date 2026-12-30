@@ -1,0 +1,32 @@
+name: UI preview
+
+# Manual: renders the real screens on a Windows runner and prints PNG screenshots (base64) into the log.
+on:
+  workflow_dispatch:
+    inputs:
+      screens:
+        description: Space separated screens (login dashboard books members loans reservations fines reports analytics notifications audit settings)
+        default: "login dashboard books loans analytics"
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Run preview
+        shell: pwsh
+        run: |
+          dotnet build tools/ATLAS.UiPreview -c Release -nologo
+          $exe = Get-ChildItem tools/ATLAS.UiPreview/bin/Release -Recurse -Filter ATLAS.UiPreview.exe | Select-Object -First 1
+          $out = Join-Path $env:RUNNER_TEMP "preview.txt"
+          $p = Start-Process -FilePath $exe.FullName -ArgumentList "${{ inputs.screens }}".Split(' ') -RedirectStandardOutput $out -RedirectStandardError "$out.err" -PassThru
+          $p.WaitForExit(240000) | Out-Null
+          if (-not $p.HasExited) { $p.Kill(); Write-Output "preview timed out" }
+          Get-Content "$out.err" -ErrorAction SilentlyContinue | Select-Object -First 30
+          Get-Content $out
