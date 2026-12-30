@@ -8,6 +8,6 @@ internal static class Program
     private static void Main()
     {
         ApplicationConfiguration.Initialize();
-        Application.Run(new XtraForm { Text = "ATLAS - Advanced Library Management System", Width = 900, Height = 600 });
+        System.Windows.Forms.Application.Run(new XtraForm { Text = "ATLAS - Advanced Library Management System", Width = 900, Height = 600 });
     }
 }
