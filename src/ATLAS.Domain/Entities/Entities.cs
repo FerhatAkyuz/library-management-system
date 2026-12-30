@@ -115,6 +115,9 @@ public class Reservation : Entity
     public Book Book { get; set; } = null!;
     public int MemberId { get; set; }
     public Member Member { get; set; } = null!;
+    /// <summary>Copy being held for the member once the reservation is ReadyForPickup.</summary>
+    public int? BookCopyId { get; set; }
+    public BookCopy? BookCopy { get; set; }
     public DateTime ReservedAtUtc { get; set; }
     public DateTime? ExpiresAtUtc { get; set; }
     public ReservationStatus Status { get; set; } = ReservationStatus.Pending;

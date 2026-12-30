@@ -139,6 +139,7 @@ public class AtlasDbContext(DbContextOptions<AtlasDbContext> options, IClock? cl
             e.HasIndex(x => new { x.MemberId, x.Status });
             e.HasOne(x => x.Book).WithMany().HasForeignKey(x => x.BookId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.Member).WithMany().HasForeignKey(x => x.MemberId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.BookCopy).WithMany().HasForeignKey(x => x.BookCopyId).OnDelete(DeleteBehavior.Restrict);
         });
 
         b.Entity<Fine>(e =>
