@@ -49,3 +49,10 @@ Only results backed by an actual command or CI run are recorded here.
 - SQL Server 2022 (16.0.4335.5) container started and answered `SELECT @@VERSION` in CI.
 - CI has no DevExpress license key, so warning DX1001 is expected there (evaluation mode).
 - Not yet verified: the author's local Visual Studio version, .NET SDK, DevExpress license file and SQL Server instance.
+
+### 2026-12-30 - Local verification (author's machine)
+
+- .NET SDKs listed: 9.0.305 and 10.0.405 (10.0.405 installed with winget); `dotnet new` also reported SDK 11.0.101 as default, so `global.json` pins the SDK to 10.0.x (rollForward latestFeature, no prerelease).
+- Visual Studio Community 2026 18.13.2 installed, ".NET desktop development" workload checked in the installer; `devenv.exe` present. (`vswhere -requires` printed nothing; treated as an outdated vswhere, not as evidence either way.)
+- Temporary probe (`dotnet new winforms -f net10.0` + `DevExpress.Win.Grid 26.2.3`, `dotnet build -c Release`): build succeeded with 1 warning (DX1001, no license key on the machine).
+- Docker 29.9.2 present for the SQL Server container (set up in Phase 5).
