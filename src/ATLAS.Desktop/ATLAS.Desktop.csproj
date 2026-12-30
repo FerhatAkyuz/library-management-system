@@ -6,6 +6,8 @@
     <RootNamespace>ATLAS.Desktop</RootNamespace>
     <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
     <ForceDesignerDpiUnaware>true</ForceDesignerDpiUnaware>
+    <!-- Screens are built in code (no Designer), so designer-serialization analyzers do not apply. -->
+    <NoWarn>$(NoWarn);WFO1000</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\ATLAS.Infrastructure\ATLAS.Infrastructure.csproj" />

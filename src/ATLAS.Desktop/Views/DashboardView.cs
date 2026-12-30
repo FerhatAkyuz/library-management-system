@@ -23,6 +23,7 @@ public sealed class KpiCard : PanelControl
         cap.Appearance.ForeColor = AppTheme.TextMuted; cap.Appearance.Options.UseForeColor = true;
         Controls.Add(cap); Controls.Add(_value); Controls.Add(strip);
     }
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public string Value { set => _value.Text = value; }
 }
 
