@@ -45,6 +45,20 @@ public sealed class DashboardService(IAtlasDbContext db, IClock clock)
         return rows.GroupBy(x => x).Select(g => new DuePoint(g.Key, g.Count())).OrderByDescending(x => x.Count).Take(take).ToList();
     }
 
+    public async Task<List<DuePoint>> GetTopBooksAsync(int take = 10, CancellationToken ct = default)
+    {
+        var titles = await db.Loans.AsNoTracking().Select(l => l.BookCopy.Book.Title).ToListAsync(ct);
+        return titles.GroupBy(x => x).Select(g => new DuePoint(g.Key, g.Count())).OrderByDescending(x => x.Count).ThenBy(x => x.Label).Take(take).ToList();
+    }
+
+    public async Task<List<DuePoint>> GetLoansPerMonthAsync(int months = 6, CancellationToken ct = default)
+    {
+        var first = new DateTime(clock.UtcNow.Year, clock.UtcNow.Month, 1, 0, 0, 0, DateTimeKind.Utc).AddMonths(-(months - 1));
+        var dates = await db.Loans.AsNoTracking().Where(l => l.LoanedAtUtc >= first).Select(l => l.LoanedAtUtc).ToListAsync(ct);
+        var by = dates.GroupBy(d => new DateTime(d.Year, d.Month, 1)).ToDictionary(g => g.Key, g => g.Count());
+        return Enumerable.Range(0, months).Select(i => first.AddMonths(i)).Select(m => new DuePoint(m.ToString("MMM yyyy"), by.GetValueOrDefault(new DateTime(m.Year, m.Month, 1)))).ToList();
+    }
+
     public async Task<List<ActivityItem>> GetRecentActivityAsync(int take = 12, CancellationToken ct = default) =>
         await db.AuditLogs.AsNoTracking().OrderByDescending(a => a.OccurredAtUtc).Take(take)
             .Select(a => new ActivityItem(a.OccurredAtUtc, a.Username, a.Action, a.Details)).ToListAsync(ct);
