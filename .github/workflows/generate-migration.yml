@@ -22,6 +22,8 @@ jobs:
           dotnet-version: 10.0.x
       - name: Install dotnet-ef
         run: dotnet tool install --global dotnet-ef --version 10.*
+      - name: Restore
+        run: dotnet restore src/ATLAS.Infrastructure
       - name: Add migration
         run: dotnet ef migrations add ${{ inputs.name }} --project src/ATLAS.Infrastructure --output-dir Persistence/Migrations
       - uses: actions/upload-artifact@v7
