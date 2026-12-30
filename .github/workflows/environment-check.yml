@@ -25,6 +25,8 @@ jobs:
       - name: Create temporary WinForms probe project
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
           $dir = Join-Path $env:RUNNER_TEMP "probe"
           dotnet new console -n Probe -o $dir --framework net8.0
           $proj = Join-Path $dir "Probe.csproj"
@@ -55,9 +57,21 @@ jobs:
           foreach (var name in wanted)
               Console.WriteLine(found.TryGetValue(name, out var full) ? "FOUND   " + full : "MISSING " + name);
           '@
+      - name: Show package target frameworks (diagnostic)
+        shell: pwsh
+        run: |
+          $root = Join-Path $HOME ".nuget/packages"
+          foreach ($id in "devexpress.win.grid","devexpress.data","devexpress.win.navigation") {
+            Get-ChildItem (Join-Path $root $id) -Directory | ForEach-Object {
+              Write-Output "== $id $($_.Name) =="
+              Get-ChildItem (Join-Path $_.FullName "lib") -Directory -ErrorAction SilentlyContinue | ForEach-Object { Write-Output "lib/$($_.Name)" }
+            }
+          }
       - name: Build and probe component availability
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
           Set-Location (Join-Path $env:RUNNER_TEMP "probe")
           dotnet build -c Release -nologo
           $out = dotnet run -c Release --no-build
