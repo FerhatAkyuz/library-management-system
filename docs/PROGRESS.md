@@ -6,7 +6,7 @@ ATLAS - Advanced Library Management System. C#, Windows Forms + DevExpress, SQL 
 
 | # | Phase | Status |
 |---|-------|--------|
-| 1 | Development environment verification | In progress |
+| 1 | Development environment verification | Awaiting approval |
 | 2 | Requirements and architecture design | Pending |
 | 3 | Visual design system | Pending |
 | 4 | Solution and project structure | Pending |
@@ -33,8 +33,19 @@ A phase starts only after the previous phase is approved.
 
 | Date | Decision | Reason |
 |------|----------|--------|
-| 2026-12-30 | Build verification runs on GitHub Actions (windows-latest) | The author's workflow requires a Windows host for WinForms; CI gives reproducible build evidence |
+| 2026-12-30 | Build verification runs on GitHub Actions (windows-latest) | WinForms/DevExpress need a Windows host; CI gives reproducible build evidence |
+| 2026-12-30 | Target .NET 10 (net10.0-windows), not .NET 8 | DevExpress 26.2.3 NuGet packages ship only net462 and net10.0(-windows) assets; a net8.0 project fails with CS0433 |
 
 ## Verification log
 
 Only results backed by an actual command or CI run are recorded here.
+
+### 2026-12-30 - Environment check (GitHub Actions, windows-latest)
+
+- Run 52752830948 (net10.0-windows probe, before fixing usings): DevExpress type conflict gone, only probe-code errors remained.
+- Run 52753150088: build succeeded on net10.0-windows with DevExpress.Win.* 26.2.3 from nuget.org.
+- Components found by reflection: FluentDesignForm, AccordionControl, NavigationFrame, GridControl, ChartControl, TileControl, LayoutControl, XtraForm, XtraMessageBox, SplashScreenManager, SearchControl, LookUpEdit, DateEdit, BarManager, XtraReport (15/15).
+- Earlier net8.0 attempt (run 52752087295) reported green but the build had failed (CS0433); the workflow now fails on native command errors.
+- SQL Server 2022 (16.0.4335.5) container started and answered `SELECT @@VERSION` in CI.
+- CI has no DevExpress license key, so warning DX1001 is expected there (evaluation mode).
+- Not yet verified: the author's local Visual Studio version, .NET SDK, DevExpress license file and SQL Server instance.
