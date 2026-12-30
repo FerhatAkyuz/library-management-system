@@ -51,6 +51,14 @@ public static class Ui
         view.OptionsView.EnableAppearanceEvenRow = true;
         view.OptionsSelection.EnableAppearanceFocusedCell = false;
         view.RowHeight = 30;
+        view.CustomDrawEmptyForeground += (_, e) =>
+        {
+            var text = "No records to display.";
+            using var font = AppTheme.Font(11);
+            using var brush = new SolidBrush(AppTheme.TextMuted);
+            var size = e.Graphics.MeasureString(text, font);
+            e.Graphics.DrawString(text, font, brush, e.Bounds.X + (e.Bounds.Width - size.Width) / 2, e.Bounds.Y + 40);
+        };
         view.ColumnPanelRowHeight = 34;
         return (grid, view);
     }
@@ -82,7 +90,8 @@ public static class Ui
 
     public static SimpleButton Button(string text, Action onClick, bool primary = false)
     {
-        var b = new SimpleButton { Text = text, Width = 120, Height = 34 };
+        var b = new SimpleButton { Text = text, Height = 34 };
+        b.Width = Math.Max(100, TextRenderer.MeasureText(text, AppTheme.Font(10f, FontStyle.Bold)).Width + 40);
         if (primary) { b.Appearance.BackColor = AppTheme.Blue; b.Appearance.ForeColor = Color.White; b.Appearance.Options.UseBackColor = true; b.Appearance.Options.UseForeColor = true; b.Appearance.Font = AppTheme.Font(9.5f, FontStyle.Bold); b.Appearance.Options.UseFont = true; }
         b.Click += (_, _) => onClick();
         return b;
