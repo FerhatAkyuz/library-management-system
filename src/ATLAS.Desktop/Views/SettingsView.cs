@@ -2,8 +2,6 @@ using ATLAS.Application.Settings;
 using ATLAS.Desktop.Dialogs;
 using ATLAS.Desktop.Infrastructure;
 using ATLAS.Domain.Enums;
-using ATLAS.Infrastructure.Persistence;
-using ATLAS.Infrastructure.Seeding;
 using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
 using Microsoft.Extensions.DependencyInjection;
@@ -56,8 +54,6 @@ public sealed class SettingsView : BaseView
 
     private void LoadDemo() => Ui.Safe(this, async () =>
     {
-        if (!Ui.Confirm(this, "Load clearly artificial demo data (books, members, loans)? This only works on an empty catalog.")) return;
-        var done = await AppHost.RunAsync(sp => DemoDataSeeder.SeedAsync(sp.GetRequiredService<AtlasDbContext>(), DateTime.UtcNow));
-        Ui.Info(this, done ? "Demo data loaded." : "The catalog is not empty; nothing was changed.");
+        await DemoData.OfferAsync(this, "Load clearly artificial demo data (books, members, loans, demo staff accounts)? This only works on an empty catalog.");
     });
 }

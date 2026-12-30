@@ -77,7 +77,23 @@ public sealed class MainForm : FluentDesignForm
         logout.Click += async (_, _) => { await AppHost.RunAsync(sp => sp.GetRequiredService<AuthService>().LogoutAsync()); DialogResult = DialogResult.Retry; Close(); };
         account.Elements.Add(logout);
 
-        Shown += (_, _) => Navigate("dashboard");
+        Shown += (_, _) =>
+        {
+            Navigate("dashboard");
+            Ui.Safe(this, OfferDemoDataIfEmptyAsync);
+        };
+    }
+
+    private async Task OfferDemoDataIfEmptyAsync()
+    {
+        if (!AppHost.Session.IsInRole(RoleNames.Administrator)) return;
+        var empty = await AppHost.RunAsync(async sp => !(await sp.GetRequiredService<ATLAS.Application.Catalog.CatalogService>().SearchAsync(null, true)).Any());
+        if (!empty) return;
+        if (await DemoData.OfferAsync(this, "The library is empty. Load demo data (books, members, loans) for a quick tour?"))
+        {
+            _currentKey = null;
+            Navigate("dashboard");
+        }
     }
 
     private AccordionControlElement Group(string text)

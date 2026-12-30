@@ -1,6 +1,7 @@
 using ATLAS.Domain.Entities;
 using ATLAS.Domain.Enums;
 using ATLAS.Infrastructure.Persistence;
+using ATLAS.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 
 namespace ATLAS.Infrastructure.Seeding;
@@ -117,6 +118,43 @@ public static class DemoDataSeeder
         db.Fines.Add(new Fine { Loan = paid, MemberId = paid.MemberId, Amount = 3.50m, Reason = "Late return (demo).", Status = FineStatus.Unpaid });
         await db.SaveChangesAsync(ct);
         return true;
+    }
+
+    public sealed record DemoAccount(string Username, string Role, string Password);
+
+    /// <summary>
+    /// Loads the demo catalog and creates two demo staff accounts (librarian, staff) with random one-time passwords
+    /// that are returned to the caller to display once. Nothing is stored in plain text.
+    /// </summary>
+    public static async Task<List<DemoAccount>?> SeedWithAccountsAsync(AtlasDbContext db, DateTime nowUtc, CancellationToken ct = default)
+    {
+        if (!await SeedAsync(db, nowUtc, ct)) return null;
+        var hasher = new BCryptPasswordHasher();
+        var accounts = new List<DemoAccount>();
+        foreach (var (username, name, role) in new[] { ("librarian", "Demo Librarian", RoleNames.Librarian), ("staff", "Demo Staff", RoleNames.Staff) })
+        {
+            if (await db.Users.AnyAsync(u => u.Username == username, ct)) continue;
+            var password = RandomPassword();
+            var user = new User { Username = username, DisplayName = name, Email = $"{username}@example.com", PasswordHash = hasher.Hash(password) };
+            user.UserRoles.Add(new UserRole { Role = await db.Roles.FirstAsync(r => r.Name == role, ct) });
+            db.Users.Add(user);
+            accounts.Add(new DemoAccount(username, role, password));
+        }
+        await db.SaveChangesAsync(ct);
+        return accounts;
+    }
+
+    private static string RandomPassword()
+    {
+        const string letters = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ";
+        const string digits = "23456789";
+        var chars = new char[12];
+        for (var i = 0; i < chars.Length; i++)
+        {
+            var pool = i % 3 == 2 ? digits : letters;
+            chars[i] = pool[System.Security.Cryptography.RandomNumberGenerator.GetInt32(pool.Length)];
+        }
+        return new string(chars);
     }
 
     private static Author WithName(this Author a, string name) { a.FullName = name; return a; }
