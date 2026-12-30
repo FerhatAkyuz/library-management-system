@@ -37,6 +37,10 @@ jobs:
           dotnet add package DevExpress.Win.Charts
           dotnet add package DevExpress.Win.Reporting
           Set-Content -Path Program.cs -Value @'
+          using System;
+          using System.IO;
+          using System.Linq;
+          using System.Collections.Generic;
           using System.Reflection;
           var wanted = new[] { "FluentDesignForm", "AccordionControl", "NavigationFrame", "GridControl", "ChartControl",
               "TileControl", "LayoutControl", "XtraForm", "XtraMessageBox", "SplashScreenManager", "SearchControl",
