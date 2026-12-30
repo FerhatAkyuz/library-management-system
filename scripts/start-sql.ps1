@@ -29,9 +29,11 @@ if ($existing -eq $name) {
 
 $pw = ((Get-Content $cfg -Raw | ConvertFrom-Json).ConnectionStrings.Atlas -split 'Password=')[1] -split ';' | Select-Object -First 1
 Write-Host 'Waiting for SQL Server to accept connections...'
-for ($i = 0; $i -lt 40; $i++) {
-    docker exec $name /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P $pw -Q 'SELECT 1' 2>$null | Out-Null
+$ErrorActionPreference = 'Continue'   # sqlcmd writes to stderr while the server is still starting; that is expected
+for ($i = 0; $i -lt 60; $i++) {
+    $null = docker exec $name /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P $pw -Q 'SELECT 1' 2>&1
     if ($LASTEXITCODE -eq 0) { Write-Host 'SQL Server is ready.'; exit 0 }
     Start-Sleep -Seconds 3
 }
+$ErrorActionPreference = 'Stop'
 throw 'SQL Server did not become ready in time. Check: docker logs atlas-sql'
