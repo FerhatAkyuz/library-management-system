@@ -1,0 +1,88 @@
+name: Environment check
+
+# PHASE 1: proves which toolchain actually works before any application code is written.
+# Runs only when this file changes or when started manually.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/environment-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  winforms-devexpress:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+      - name: .NET info
+        shell: pwsh
+        run: dotnet --info
+      - name: Create temporary WinForms probe project
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP "probe"
+          dotnet new console -n Probe -o $dir --framework net8.0
+          $proj = Join-Path $dir "Probe.csproj"
+          (Get-Content $proj) -replace 'net8.0</TargetFramework>', 'net8.0-windows</TargetFramework><UseWindowsForms>true</UseWindowsForms>' | Set-Content $proj
+          Set-Location $dir
+          dotnet add package DevExpress.Win.Grid
+          dotnet add package DevExpress.Win.Navigation
+          dotnet add package DevExpress.Win.Charts
+          dotnet add package DevExpress.Win.Reporting
+          Set-Content -Path Program.cs -Value @'
+          using System.Reflection;
+          var wanted = new[] { "FluentDesignForm", "AccordionControl", "NavigationFrame", "GridControl", "ChartControl",
+              "TileControl", "LayoutControl", "XtraForm", "XtraMessageBox", "SplashScreenManager", "SearchControl",
+              "LookUpEdit", "DateEdit", "BarManager", "XtraReport" };
+          var found = new Dictionary<string, string>();
+          foreach (var file in Directory.GetFiles(AppContext.BaseDirectory, "DevExpress*.dll"))
+          {
+              Type?[] types;
+              try { types = Assembly.LoadFrom(file).GetTypes(); }
+              catch (ReflectionTypeLoadException ex) { types = ex.Types; }
+              catch { continue; }
+              foreach (var t in types)
+              {
+                  if (t != null && t.IsPublic && wanted.Contains(t.Name) && !found.ContainsKey(t.Name))
+                      found[t.Name] = t.FullName + " (" + Path.GetFileName(file) + ")";
+              }
+          }
+          foreach (var name in wanted)
+              Console.WriteLine(found.TryGetValue(name, out var full) ? "FOUND   " + full : "MISSING " + name);
+          '@
+      - name: Build and probe component availability
+        shell: pwsh
+        run: |
+          Set-Location (Join-Path $env:RUNNER_TEMP "probe")
+          dotnet build -c Release -nologo
+          $out = dotnet run -c Release --no-build
+          $out
+          "### DevExpress component probe" | Out-File $env:GITHUB_STEP_SUMMARY -Append
+          '```' | Out-File $env:GITHUB_STEP_SUMMARY -Append
+          $out | Out-File $env:GITHUB_STEP_SUMMARY -Append
+          dotnet list package | Out-File $env:GITHUB_STEP_SUMMARY -Append
+          '```' | Out-File $env:GITHUB_STEP_SUMMARY -Append
+
+  sql-server:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start SQL Server 2022 container with a random throwaway password
+        run: |
+          PW="Aa1!$(openssl rand -hex 12)"
+          echo "::add-mask::$PW"
+          echo "PW=$PW" >> "$GITHUB_ENV"
+          docker run -d --name mssql -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=$PW" -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+      - name: Wait and query version
+        run: |
+          for i in $(seq 1 30); do
+            if docker exec mssql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$PW" -Q "SELECT @@VERSION" -h -1 > version.txt 2>/dev/null; then break; fi
+            sleep 3
+          done
+          cat version.txt
+          { echo '### SQL Server probe'; echo '```'; cat version.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          grep -q "Microsoft SQL Server" version.txt
