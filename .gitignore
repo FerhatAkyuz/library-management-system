@@ -1,0 +1,31 @@
+# Build output
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+publish/
+TestResults/
+*.log
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userprefs
+*.rsuser
+.idea/
+
+# Secrets and local configuration (never commit)
+.env
+.env.*
+appsettings.Local.json
+appsettings.*.local.json
+secrets.json
+*.pfx
+*.snk
+
+# DevExpress license key (personal)
+DevExpress_License.txt
+
+# Database backups
+*.bak
