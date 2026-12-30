@@ -6,26 +6,26 @@ ATLAS - Advanced Library Management System. C#, Windows Forms + DevExpress, SQL 
 
 | # | Phase | Status |
 |---|-------|--------|
-| 1 | Development environment verification | Awaiting approval |
-| 2 | Requirements and architecture design | Pending |
-| 3 | Visual design system | Pending |
-| 4 | Solution and project structure | Pending |
-| 5 | Database design | Pending |
-| 6 | Authentication and authorization | Pending |
-| 7 | Application shell and navigation | Pending |
-| 8 | Dashboard | Pending |
-| 9 | Book inventory management | Pending |
-| 10 | Member management | Pending |
-| 11 | Loan and return management | Pending |
-| 12 | Reservation management | Pending |
-| 13 | Fine management | Pending |
-| 14 | Reporting | Pending |
-| 15 | Analytics | Pending |
-| 16 | Audit logging and notifications | Pending |
-| 17 | Automated testing | Pending |
-| 18 | Performance optimization | Pending |
-| 19 | UI/UX refinement | Pending |
-| 20 | GitHub documentation and release | Pending |
+| 1 | Development environment verification | Done |
+| 2 | Requirements and architecture design | Done |
+| 3 | Visual design system | Done (tokens in code, docs/design-system.md) |
+| 4 | Solution and project structure | Done |
+| 5 | Database design | Done (17 tables, migration, integration tests) |
+| 6 | Authentication and authorization | Done (auth, lockout, roles, setup) |
+| 7 | Application shell and navigation | Done (FluentDesignForm + AccordionControl; not visually verified) |
+| 8 | Dashboard | Done (KPIs, charts, lists; not visually verified) |
+| 9 | Book inventory management | Done (service tests; UI not visually verified) |
+| 10 | Member management | Done (service tests; UI not visually verified) |
+| 11 | Loan and return management | Done (transactional, tested) |
+| 12 | Reservation management | Done (tested) |
+| 13 | Fine management | Done (tested) |
+| 14 | Reporting | Partial (grid export, print preview; no XtraReport designs) |
+| 15 | Analytics | Partial (descriptive charts) |
+| 16 | Audit logging and notifications | Done (audit + in-app notifications) |
+| 17 | Automated testing | Done for services and schema; no UI tests |
+| 18 | Performance optimization | Not started |
+| 19 | UI/UX refinement | Not started (needs visual review) |
+| 20 | GitHub documentation and release | In progress (README, docs; no release tag) |
 
 A phase starts only after the previous phase is approved.
 
@@ -56,3 +56,9 @@ Only results backed by an actual command or CI run are recorded here.
 - Visual Studio Community 2026 18.13.2 installed, ".NET desktop development" workload checked in the installer; `devenv.exe` present. (`vswhere -requires` printed nothing; treated as an outdated vswhere, not as evidence either way.)
 - Temporary probe (`dotnet new winforms -f net10.0` + `DevExpress.Win.Grid 26.2.3`, `dotnet build -c Release`): build succeeded with 1 warning (DX1001, no license key on the machine).
 - Docker 29.9.2 present for the SQL Server container (set up in Phase 5).
+
+### 2026-12-30 - Build and test evidence (GitHub Actions)
+
+- Build of the full solution including ATLAS.Desktop (DevExpress 26.2.3): success on windows-latest.
+- Unit tests: 32 passed. Integration tests on SQL Server 2022: 6 passed (run 52774908177 and later).
+- UI preview run on the runner hung before producing screenshots (cause not confirmed; DevExpress evaluation notice suspected). An attempt to auto-close that notice was deliberately not made. Visual review therefore still has to be done by running the application.
