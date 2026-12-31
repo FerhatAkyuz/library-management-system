@@ -24,6 +24,8 @@ public sealed class MembersView : BaseView
         AddButton("Activate", () => SetStatus(MemberStatus.Active));
         AddButton("Close account", () => SetStatus(MemberStatus.Closed));
         AddButton("Risk and picks (AI)", Insight);
+        // >>> LIVE DEMO 1/2: register your button here. Copy the line above, e.g.
+        // AddButton("Member count", ShowCount);
         _view.DoubleClick += (_, _) => Edit();
         _view.RowStyle += (_, e) =>
         {
@@ -52,6 +54,8 @@ public sealed class MembersView : BaseView
         if (new MemberEditDialog(m).ShowDialog(this) == DialogResult.OK) Ui.Safe(this, RefreshAsync);
     }
 
+    // >>> LIVE DEMO 2/2: write your handler next to this similar one (a handler = a method that shows a message):
+    // private void ShowCount() => Ui.Info(this, $"Members: {_view.RowCount}");
     private void Insight() => Ui.Safe(this, async () =>
     {
         if (Selected is not { } m) { Ui.Info(this, "Select a row first."); return; }
