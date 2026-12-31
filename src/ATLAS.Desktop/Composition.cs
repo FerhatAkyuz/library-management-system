@@ -5,6 +5,7 @@ using ATLAS.Application.Catalog;
 using ATLAS.Application.Common;
 using ATLAS.Application.Dashboard;
 using ATLAS.Application.Fines;
+using ATLAS.Application.Intelligence;
 using ATLAS.Application.Loans;
 using ATLAS.Application.Members;
 using ATLAS.Application.Notifications;
@@ -32,6 +33,9 @@ public static class Composition
         services.AddScoped<DashboardService>();
         services.AddScoped<NotificationService>();
         services.AddScoped<AuditQueryService>();
+        services.AddScoped<RecommendationService>();
+        services.AddScoped<RiskService>();
+        services.AddScoped<AssistantService>();
         return services;
     }
 }

@@ -37,14 +37,14 @@ public sealed class FinesView : BaseView
 
     private void Pay()
     {
-        if (_view.GetFocusedRow() is not FineListItem f) return;
+        if (_view.GetFocusedRow() is not FineListItem f) { Ui.Info(this, "Select a row first."); return; }
         if (f.Outstanding <= 0) { Ui.Info(this, "This fine has no outstanding balance."); return; }
         if (new PayFineDialog(f.Id, f.Outstanding).ShowDialog(this) == DialogResult.OK) Ui.Safe(this, RefreshAsync);
     }
 
     private void Waive()
     {
-        if (_view.GetFocusedRow() is not FineListItem f) return;
+        if (_view.GetFocusedRow() is not FineListItem f) { Ui.Info(this, "Select a row first."); return; }
         if (new WaiveFineDialog(f.Id).ShowDialog(this) == DialogResult.OK) Ui.Safe(this, RefreshAsync);
     }
 }

@@ -24,6 +24,7 @@ public sealed class BooksView : BaseView
         AddButton("Add book", Add, primary: true);
         AddButton("Edit", Edit);
         AddButton("Copies", Copies);
+        AddButton("Similar books (AI)", Similar);
         AddButton("Archive / restore", ToggleArchive);
         Toolbar.Controls.Add(_archived);
         _archived.CheckedChanged += (_, _) => Ui.Safe(this, RefreshAsync);
@@ -52,21 +53,28 @@ public sealed class BooksView : BaseView
 
     private void Edit()
     {
-        if (Selected is not { } b) return;
+        if (Selected is not { } b) { Ui.Info(this, "Select a row first."); return; }
         if (new BookEditDialog(b).ShowDialog(this) == DialogResult.OK) Ui.Safe(this, RefreshAsync);
     }
 
     private void Copies()
     {
-        if (Selected is not { } b) return;
+        if (Selected is not { } b) { Ui.Info(this, "Select a row first."); return; }
         using var dlg = new CopiesDialog(b.Id, b.Title);
         dlg.ShowDialog(this);
         Ui.Safe(this, RefreshAsync);
     }
 
+    private void Similar()
+    {
+        if (Selected is not { } b) { Ui.Info(this, "Select a row first."); return; }
+        using var dlg = new SimilarBooksDialog(b.Id, b.Title);
+        dlg.ShowDialog(this);
+    }
+
     private void ToggleArchive() => Ui.Safe(this, async () =>
     {
-        if (Selected is not { } b) return;
+        if (Selected is not { } b) { Ui.Info(this, "Select a row first."); return; }
         var r = await AppHost.RunAsync(sp => b.IsArchived ? sp.GetRequiredService<CatalogService>().RestoreBookAsync(b.Id) : sp.GetRequiredService<CatalogService>().ArchiveBookAsync(b.Id));
         if (Ui.Check(this, r)) await RefreshAsync();
     });

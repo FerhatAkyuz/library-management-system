@@ -23,6 +23,7 @@ public sealed class MembersView : BaseView
         AddButton("Suspend", () => SetStatus(MemberStatus.Suspended));
         AddButton("Activate", () => SetStatus(MemberStatus.Active));
         AddButton("Close account", () => SetStatus(MemberStatus.Closed));
+        AddButton("Risk and picks (AI)", Insight);
         _view.DoubleClick += (_, _) => Edit();
         _view.RowStyle += (_, e) =>
         {
@@ -47,13 +48,23 @@ public sealed class MembersView : BaseView
 
     private void Edit()
     {
-        if (Selected is not { } m) return;
+        if (Selected is not { } m) { Ui.Info(this, "Select a row first."); return; }
         if (new MemberEditDialog(m).ShowDialog(this) == DialogResult.OK) Ui.Safe(this, RefreshAsync);
     }
 
+    private void Insight() => Ui.Safe(this, async () =>
+    {
+        if (Selected is not { } m) { Ui.Info(this, "Select a row first."); return; }
+        var risk = await AppHost.RunAsync(sp => sp.GetRequiredService<ATLAS.Application.Intelligence.RiskService>().ForMemberAsync(m.Id));
+        var recs = await AppHost.RunAsync(sp => sp.GetRequiredService<ATLAS.Application.Intelligence.RecommendationService>().ForMemberAsync(m.Id, 5));
+        var text = $"{m.FullName} ({m.MemberNumber})\n\nLate-return risk: {risk?.Level} ({risk?.Score})\n{risk?.Explanation}\n\nSuggested reading:\n"
+                   + (recs.Count == 0 ? "(none)" : string.Join("\n", recs.Select((r, i) => $"{i + 1}. {r.Title} - {r.Authors}")));
+        Ui.Info(this, text);
+    });
+
     private void SetStatus(MemberStatus status) => Ui.Safe(this, async () =>
     {
-        if (Selected is not { } m) return;
+        if (Selected is not { } m) { Ui.Info(this, "Select a row first."); return; }
         if (!Ui.Confirm(this, $"Set {m.FullName} to {status}?")) return;
         var r = await AppHost.RunAsync(sp => sp.GetRequiredService<MemberService>().SetStatusAsync(m.Id, status));
         if (Ui.Check(this, r)) await RefreshAsync();

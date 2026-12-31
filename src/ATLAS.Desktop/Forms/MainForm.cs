@@ -55,6 +55,7 @@ public sealed class MainForm : FluentDesignForm
         Add(circ, "fines", "Fines", () => new FinesView());
 
         var insight = Group("Insight");
+        Add(insight, "assistant", "AI Assistant", () => new AssistantView());
         Add(insight, "reports", "Reports", () => new ReportsView());
         Add(insight, "analytics", "Analytics", () => new AnalyticsView());
         Add(insight, "notifications", "Notifications", () => new NotificationsView());
@@ -135,6 +136,7 @@ public sealed class MainForm : FluentDesignForm
             case Keys.Control | Keys.D2: Navigate("books"); return true;
             case Keys.Control | Keys.D3: Navigate("members"); return true;
             case Keys.Control | Keys.D4: Navigate("loans"); return true;
+            case Keys.Control | Keys.D5: Navigate("assistant"); return true;
         }
         return base.ProcessCmdKey(ref msg, keyData);
     }

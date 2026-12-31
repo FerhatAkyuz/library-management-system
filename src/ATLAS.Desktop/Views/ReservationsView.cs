@@ -44,7 +44,7 @@ public sealed class ReservationsView : BaseView
 
     private void Cancel() => Ui.Safe(this, async () =>
     {
-        if (_view.GetFocusedRow() is not ReservationListItem r) return;
+        if (_view.GetFocusedRow() is not ReservationListItem r) { Ui.Info(this, "Select a row first."); return; }
         if (!Ui.Confirm(this, $"Cancel the reservation of '{r.Title}' for {r.MemberName}?")) return;
         if (Ui.Check(this, await AppHost.RunAsync(sp => sp.GetRequiredService<ReservationService>().CancelAsync(r.Id)))) await RefreshAsync();
     });
