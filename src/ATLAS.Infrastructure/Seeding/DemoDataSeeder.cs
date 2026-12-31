@@ -230,6 +230,7 @@ Deep Learning|Ian Goodfellow, Yoshua Bengio, Aaron Courville|Computer Science|20
         // A few non-active members for realistic filters.
         for (var i = 0; i < 4; i++) members[members.Count - 1 - i].Status = MemberStatus.Suspended;
         members[^5].Status = MemberStatus.Closed;
+        db.Members.AddRange(members);
         await db.SaveChangesAsync(ct);
 
         var activeMembers = members.Where(m => m.Status == MemberStatus.Active).ToList();
