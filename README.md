@@ -88,3 +88,13 @@ Screenshots will be added to `screenshots/` after the first visual review on a d
 ## Licence
 
 MIT, see [LICENSE](LICENSE). DevExpress components are licensed separately.
+
+## AI features
+
+All AI features run locally and are explainable; no external service or API key is used.
+
+- **Assistant ("Ask ATLAS")** answers English and Turkish questions (overdue loans, fines, availability, who holds a book, statistics). It recognises intents with rules and answers from live database queries, so it never invents figures.
+- **Recommendations**: hybrid recommender (TF-IDF content similarity over title, authors, category and themes, blended with co-borrowing similarity). Each result carries a human-readable reason.
+- **Late-return risk radar**: transparent heuristic score computed from each member's loan history (not a trained model).
+
+Settings -> "Reset and reload demo data" rebuilds a presentation-sized demo library (128 titles, 150 members, ~750 loans).
