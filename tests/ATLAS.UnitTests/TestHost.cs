@@ -2,7 +2,9 @@ using ATLAS.Application.Abstractions;
 using ATLAS.Application.Auth;
 using ATLAS.Application.Catalog;
 using ATLAS.Application.Common;
+using ATLAS.Application.Dashboard;
 using ATLAS.Application.Fines;
+using ATLAS.Application.Intelligence;
 using ATLAS.Application.Loans;
 using ATLAS.Application.Members;
 using ATLAS.Application.Reservations;
@@ -36,6 +38,9 @@ public sealed class TestHost : IDisposable
     public MemberService Members { get; }
     public ReservationService Reservations { get; }
     public FineService Fines { get; }
+    public RecommendationService Recommender { get; }
+    public RiskService Risk { get; }
+    public AssistantService Assistant { get; }
     public User Librarian { get; private set; } = null!;
 
     public TestHost()
@@ -53,6 +58,9 @@ public sealed class TestHost : IDisposable
         Members = new MemberService(Db, Clock, Audit);
         Reservations = new ReservationService(Db, Clock, Settings, Audit);
         Fines = new FineService(Db, Clock, Session, Audit);
+        Recommender = new RecommendationService(Db);
+        Risk = new RiskService(Db, Clock);
+        Assistant = new AssistantService(Db, Clock, Recommender, Risk, new DashboardService(Db, Clock));
         Seed();
     }
 

@@ -96,17 +96,33 @@ public class SchemaTests
     }
 
     [SqlServerFact]
-    public async Task DemoSeeder_Runs_AndIsNotRepeated()
+    public async Task DemoSeeder_BuildsARichLibrary_AndCanBeResetAndReloaded()
     {
         var (ctx, drop) = await Db.CreateAsync();
         try
         {
             ctx.Users.Add(new User { Username = "admin", DisplayName = "A", Email = "a@example.com", PasswordHash = "h" });
             await ctx.SaveChangesAsync();
-            Assert.True(await ATLAS.Infrastructure.Seeding.DemoDataSeeder.SeedAsync(ctx, DateTime.UtcNow));
-            Assert.False(await ATLAS.Infrastructure.Seeding.DemoDataSeeder.SeedAsync(ctx, DateTime.UtcNow));
-            Assert.True(await ctx.Books.CountAsync() >= 25);
-            Assert.True(await ctx.Loans.AnyAsync(l => l.ReturnedAtUtc == null && l.DueAtUtc < DateTime.UtcNow));
+            var now = DateTime.UtcNow;
+            Assert.True(await ATLAS.Infrastructure.Seeding.DemoDataSeeder.SeedAsync(ctx, now));
+            Assert.False(await ATLAS.Infrastructure.Seeding.DemoDataSeeder.SeedAsync(ctx, now));
+
+            Assert.True(await ctx.Books.CountAsync() >= 120);
+            Assert.True(await ctx.BookCopies.CountAsync() >= 250);
+            Assert.True(await ctx.Members.CountAsync() >= 150);
+            Assert.True(await ctx.Loans.CountAsync(l => l.ReturnedAtUtc != null) >= 500);
+            Assert.True(await ctx.Loans.CountAsync(l => l.ReturnedAtUtc == null) >= 40);
+            Assert.True(await ctx.Loans.CountAsync(l => l.ReturnedAtUtc == null && l.DueAtUtc < now) >= 10);
+            Assert.True(await ctx.Fines.AnyAsync(f => f.Status == FineStatus.Unpaid));
+            Assert.True(await ctx.Fines.AnyAsync(f => f.Status == FineStatus.Paid));
+            Assert.True(await ctx.Reservations.AnyAsync(r => r.Status == ReservationStatus.Pending));
+            Assert.True(await ctx.AuditLogs.AnyAsync());
+            Assert.True(await ctx.Notifications.AnyAsync(n => n.Type == NotificationType.Overdue));
+
+            await ATLAS.Infrastructure.Seeding.DemoDataSeeder.ResetAsync(ctx);
+            Assert.Equal(0, await ctx.Books.CountAsync());
+            Assert.Equal(1, await ctx.Users.CountAsync());
+            Assert.True(await ATLAS.Infrastructure.Seeding.DemoDataSeeder.SeedAsync(ctx, now));
         }
         finally { await drop(); }
     }
